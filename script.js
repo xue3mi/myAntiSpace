@@ -401,6 +401,7 @@ function placeUnconfirmedReward(x, y) {
     emojiSpan.textContent = currentReward;
     // Add left-click to pick it back up
     emojiSpan.style.cursor = 'pointer';
+    emojiSpan.style.pointerEvents = 'auto';
     emojiSpan.addEventListener('click', (ev) => {
         ev.stopPropagation();
         
