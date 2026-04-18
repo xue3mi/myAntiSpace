@@ -175,19 +175,25 @@ function setupRoomListeners() {
     roomContainer.addEventListener('click', (e) => {
         if (!isJoined) return;
         
+        const zoneEl = e.target.closest('.zone');
         // Prevent placing items outside of actual designated zones
-        if (!e.target.closest('.zone')) return;
+        if (!zoneEl) return;
         
         if (isHoldingReward) {
-            placeUnconfirmedReward(e.clientX, e.clientY);
+            placeUnconfirmedReward(e.clientX, e.clientY, zoneEl);
             return;
         }
 
         if (isPlaced) return;
         isPlaced = true;
+        
+        const rect = zoneEl.getBoundingClientRect();
         update(ref(database, `study_room_users/${myUserId}/placed`), {
             x: e.clientX,
-            y: e.clientY
+            y: e.clientY,
+            zoneId: zoneEl.dataset.zone,
+            localX: ((e.clientX - rect.left) / rect.width) * 100,
+            localY: ((e.clientY - rect.top) / rect.height) * 100
         });
     });
 
@@ -321,8 +327,20 @@ function updateDOMElement(existingEl, userId, userData, pos, typeClass) {
     }
     
     // Update position smoothy via inline styles
-    el.style.left = `${pos.x}px`;
-    el.style.top = `${pos.y}px`;
+    if (typeClass === 'placed' && pos.zoneId) {
+        const targetZone = document.querySelector(`.zone[data-zone="${pos.zoneId}"]`);
+        if (targetZone && el.parentNode !== targetZone) {
+            targetZone.appendChild(el);
+        }
+        el.style.left = `${pos.localX}%`;
+        el.style.top = `${pos.localY}%`;
+    } else {
+        if (el.parentNode !== usersContainer) {
+            usersContainer.appendChild(el);
+        }
+        el.style.left = `${pos.x}px`;
+        el.style.top = `${pos.y}px`;
+    }
     
     // Prevent nameTag from being overwritten by textContent assignments on subsequent runs 
     // by only setting textContent on first load. Wait, textContent overwrites children!
@@ -383,7 +401,7 @@ rewardBox.addEventListener('click', (e) => {
     }
 });
 
-function placeUnconfirmedReward(x, y) {
+function placeUnconfirmedReward(globalX, globalY, zoneEl) {
     if (draggedRewardEl) {
         draggedRewardEl.remove();
         draggedRewardEl = null;
@@ -426,38 +444,41 @@ function placeUnconfirmedReward(x, y) {
     
     unconfirmed.appendChild(emojiSpan);
     
-    unconfirmed.style.left = `${x}px`;
-    unconfirmed.style.top = `${y}px`;
+    const rect = zoneEl.getBoundingClientRect();
+    const localX = ((globalX - rect.left) / rect.width) * 100;
+    const localY = ((globalY - rect.top) / rect.height) * 100;
+    
+    unconfirmed.style.left = `${localX}%`;
+    unconfirmed.style.top = `${localY}%`;
     
     const confirmBtn = document.createElement('div');
     confirmBtn.className = 'confirm-btn';
     confirmBtn.textContent = '✅';
     confirmBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        confirmDecoration(x, y);
+        confirmDecoration();
     });
     
     unconfirmed.appendChild(confirmBtn);
-    decorationsContainer.appendChild(unconfirmed);
+    zoneEl.appendChild(unconfirmed);
     
     pendingDecoration = {
         emoji: currentReward,
-        x: x,
-        y: y,
+        zoneId: zoneEl.dataset.zone,
+        localX: localX,
+        localY: localY,
         el: unconfirmed
     };
 }
 
-function confirmDecoration(x, y) {
+function confirmDecoration() {
     if (!pendingDecoration) return;
-    
-    const xPct = (x / window.innerWidth) * 100;
-    const yPct = (y / window.innerHeight) * 100;
     
     push(ref(database, 'study_room_decorations'), {
         emoji: pendingDecoration.emoji,
-        xPct: xPct,
-        yPct: yPct,
+        zoneId: pendingDecoration.zoneId,
+        localX: pendingDecoration.localX,
+        localY: pendingDecoration.localY,
         authorId: myUserId
     });
 
@@ -485,16 +506,29 @@ function setupGlobalDecorations() {
     });
 
     onValue(ref(database, 'study_room_decorations'), (snapshot) => {
+        document.querySelectorAll('.zone').forEach(z => {
+            const decs = z.querySelectorAll('.decoration-item.placed');
+            decs.forEach(d => d.remove());
+        });
         decorationsContainer.innerHTML = '';
-        if (pendingDecoration && pendingDecoration.el) {
-            decorationsContainer.appendChild(pendingDecoration.el);
-        }
         
         const decs = snapshot.val() || {};
         for (const [id, data] of Object.entries(decs)) {
             const decEl = document.createElement('div');
             decEl.className = 'decoration-item placed';
             decEl.textContent = data.emoji;
+            
+            if (data.zoneId) {
+                const zoneEl = document.querySelector(`.zone[data-zone="${data.zoneId}"]`);
+                if (zoneEl) {
+                    decEl.style.left = `${data.localX}%`;
+                    decEl.style.top = `${data.localY}%`;
+                    zoneEl.appendChild(decEl);
+                    continue;
+                }
+            }
+            
+            // Legacy sync for old props
             decEl.style.left = `${data.xPct}vw`;
             decEl.style.top = `${data.yPct}vh`;
             decorationsContainer.appendChild(decEl);
