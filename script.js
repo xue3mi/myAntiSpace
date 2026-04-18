@@ -399,6 +399,30 @@ function placeUnconfirmedReward(x, y) {
     
     const emojiSpan = document.createElement('span');
     emojiSpan.textContent = currentReward;
+    // Add left-click to pick it back up
+    emojiSpan.style.cursor = 'pointer';
+    emojiSpan.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        
+        // Pick it back up to mouse
+        isHoldingReward = true;
+        currentReward = emojiSpan.textContent;
+        pendingDecoration.el.remove();
+        pendingDecoration = null;
+        
+        draggedRewardEl = document.createElement('div');
+        draggedRewardEl.className = 'decoration-item';
+        draggedRewardEl.textContent = currentReward;
+        draggedRewardEl.style.position = 'fixed';
+        draggedRewardEl.style.zIndex = '9999';
+        draggedRewardEl.style.pointerEvents = 'none';
+        
+        draggedRewardEl.style.left = `${ev.clientX}px`;
+        draggedRewardEl.style.top = `${ev.clientY}px`;
+        draggedRewardEl.style.transform = `translate(-50%, -50%)`;
+        document.body.appendChild(draggedRewardEl);
+    });
+    
     unconfirmed.appendChild(emojiSpan);
     
     unconfirmed.style.left = `${x}px`;
