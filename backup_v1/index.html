@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Virtual Study Room</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs are loaded in script.js as modules -->
+    <script type="module" src="script.js" defer></script>
+</head>
+<body>
+    <!-- Welcome Modal -->
+    <div id="welcomeModal" class="modal-overlay">
+        <div class="modal-content">
+            <h1>Welcome to the Room ✨</h1>
+            <p>Join the cozy space and relax.</p>
+            <div class="input-group">
+                <label for="userName">What's your name?</label>
+                <input type="text" id="userName" placeholder="e.g., Alice" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Choose your sticker:</label>
+                <div id="emojiGrid" class="emoji-grid">
+                    <!-- Emojis will be populated dynamically by script.js -->
+                </div>
+            </div>
+            <button id="joinBtn">Enter Room</button>
+            <div id="loadingText" class="hidden">Generating magic... ✨</div>
+        </div>
+    </div>
+
+    <!-- Main Room Layout -->
+    <div id="roomContainer" class="room-container hidden">
+        <div class="zones-grid">
+            <!-- Header Row placed at the top of grid -->
+            <div class="room-header">
+                <h2>Cozy Virtual Study Room</h2>
+                <div class="room-instructions">Explore around. Left click to settle down, Right Click to call back avatar</div>
+            </div>
+
+            <!-- 1. Study Area -->
+            <div class="zone" data-zone="study">
+                <div class="scene study-scene">
+                    <span class="emoji-prop e-plant">🪴</span>
+                    <span class="emoji-prop e-laptop">💻</span>
+                    <span class="emoji-prop e-books">📚</span>
+                    <span class="emoji-prop e-coffee">☕</span>
+                    <span class="emoji-prop e-notes">📝</span>
+                </div>
+                <div class="zone-title">📚 Study</div>
+            </div>
+
+            <!-- 2. Sleep Area -->
+            <div class="zone" data-zone="sleep">
+                <div class="scene sleep-scene">
+                    <span class="emoji-prop e-window">🪟</span>
+                    <span class="emoji-prop e-moon">🌙</span>
+                    <span class="emoji-prop e-bed">🛏️</span>
+                    <span class="emoji-prop e-teddy">🧸</span>
+                </div>
+                <div class="zone-title">💤 Rest</div>
+            </div>
+
+            <!-- 3. Game Area -->
+            <div class="zone" data-zone="game">
+                <div class="scene game-scene">
+                    <span class="emoji-prop e-tv">📺</span>
+                    <span class="emoji-prop e-alien">👾</span>
+                    <span class="emoji-prop e-couch">🛋️</span>
+                    <span class="emoji-prop e-controller">🎮</span>
+                    <span class="emoji-prop e-popcorn">🍿</span>
+                </div>
+                <div class="zone-title">🎮 Arcade</div>
+            </div>
+
+            <!-- 4. Eat Area -->
+            <div class="zone" data-zone="eat">
+                <div class="scene eat-scene">
+                    <span class="emoji-prop e-table">🪑</span>
+                    <span class="emoji-prop e-ramen">🍜</span>
+                    <span class="emoji-prop e-chopsticks">🥢</span>
+                    <span class="emoji-prop e-dumpling">🥟</span>
+                </div>
+                <div class="zone-title">🍜 Kitchen</div>
+            </div>
+
+            <!-- 5. Park Area -->
+            <div class="zone" data-zone="park">
+                <div class="scene park-scene">
+                    <span class="emoji-prop e-sun">☀️</span>
+                    <span class="emoji-prop e-tree-big">🌳</span>
+                    <span class="emoji-prop e-tree-small">🌲</span>
+                    <span class="emoji-prop e-duck">🦆</span>
+                    <span class="emoji-prop e-flower">🌼</span>
+                    <span class="emoji-prop e-mushroom">🍄</span>
+                </div>
+                <div class="zone-title">🌳 Park</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container for rendering other users' stickers -->
+    <div id="usersContainer"></div>
+
+</body>
+</html>

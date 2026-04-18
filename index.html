@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozy Virtual Study Room</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs are loaded in script.js as modules -->
+    <script type="module" src="script.js" defer></script>
+</head>
+<body>
+    <!-- Welcome Modal -->
+    <div id="welcomeModal" class="modal-overlay">
+        <div class="modal-content">
+            <h1>Welcome to the Room ✨</h1>
+            <p>Join the cozy space and relax.</p>
+            <div class="input-group">
+                <label for="userName">What's your name?</label>
+                <input type="text" id="userName" placeholder="e.g., Alice" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Choose your sticker:</label>
+                <div id="emojiGrid" class="emoji-grid">
+                    <!-- Emojis will be populated dynamically by script.js -->
+                </div>
+            </div>
+            <button id="joinBtn">Enter Room</button>
+            <div id="loadingText" class="hidden">Generating magic... ✨</div>
+        </div>
+    </div>
+
+    <!-- Main Room Layout -->
+    <div id="roomContainer" class="room-container hidden">
+        <div class="zones-grid">
+            <!-- Header Row placed at the top of grid -->
+            <div class="room-header">
+                <div class="header-left">
+                    <h2>Cozy Virtual Study Room</h2>
+                    <div class="room-instructions">Explore around. Left click to settle down, Right Click to call back avatar</div>
+                </div>
+                <div class="header-right">
+                    <div id="rewardWidget" class="widget">
+                        <span id="timerDisplay">30:00</span>
+                        <div id="rewardBox" class="reward-box">❓</div>
+                    </div>
+                    <div id="profileWidget" class="widget">
+                        <span id="profileName" class="profile-name">User</span>
+                        <span id="profileAvatar" class="avatar-icon">😀</span>
+                    </div>
+                    <div class="admin-dropdown-container">
+                        <div id="adminBtn" class="admin-btn" title="Admin Settings">⚙️</div>
+                        
+                        <!-- Admin Login Dropdown Panel -->
+                        <div id="adminLoginModal" class="admin-dropdown hidden">
+                            <div class="admin-header">
+                                <h2>Admin Access</h2>
+                                <button id="cancelAdminLoginBtn" class="close-icon-btn">❌</button>
+                            </div>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="password" id="adminPassword" placeholder="Enter Password">
+                                <button id="submitAdminLoginBtn" class="action-btn">Login</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Dashboard Dropdown Panel -->
+                        <div id="adminDashboardModal" class="admin-dropdown hidden">
+                            <div class="admin-header">
+                                <h2>⚙️ Admin Panel</h2>
+                                <button id="closeAdminDashboardBtn" class="close-icon-btn">❌</button>
+                            </div>
+                            
+                            <div class="admin-section">
+                                <h3>🌍 Global Room Controls</h3>
+                                <div class="admin-control-row">
+                                    <label>Reward Timer Duration (Seconds)</label>
+                                    <div class="timer-control-group">
+                                        <input type="number" id="adminTimerInput" value="1800" min="5" max="3600">
+                                        <button id="saveGlobalTimerBtn" class="action-btn">Sync Timer</button>
+                                    </div>
+                                </div>
+                                <div class="admin-control-row">
+                                    <label>Room Sanitation</label>
+                                    <button id="adminWipeAllBtn" class="danger-btn">🗑️ Clear ALL Room Decorations</button>
+                                </div>
+                            </div>
+
+                            <div class="admin-section filter-section">
+                                <h3>👥 User Management</h3>
+                                <div id="adminUserList" class="admin-user-list">
+                                    <!-- Dynamic user entries populate here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1. Study Area -->
+            <div class="zone" data-zone="study">
+                <div class="scene study-scene">
+                    <span class="emoji-prop e-plant">🪴</span>
+                    <span class="emoji-prop e-laptop">💻</span>
+                    <span class="emoji-prop e-books">📚</span>
+                    <span class="emoji-prop e-coffee">☕</span>
+                    <span class="emoji-prop e-notes">📝</span>
+                </div>
+                <div class="zone-title">📚 Study</div>
+            </div>
+
+            <!-- 2. Sleep Area -->
+            <div class="zone" data-zone="sleep">
+                <div class="scene sleep-scene">
+                    <span class="emoji-prop e-window">🪟</span>
+                    <span class="emoji-prop e-moon">🌙</span>
+                    <span class="emoji-prop e-bed">🛏️</span>
+                    <span class="emoji-prop e-teddy">🧸</span>
+                </div>
+                <div class="zone-title">💤 Rest</div>
+            </div>
+
+            <!-- 3. Game Area -->
+            <div class="zone" data-zone="game">
+                <div class="scene game-scene">
+                    <span class="emoji-prop e-tv">📺</span>
+                    <span class="emoji-prop e-alien">👾</span>
+                    <span class="emoji-prop e-couch">🛋️</span>
+                    <span class="emoji-prop e-controller">🎮</span>
+                    <span class="emoji-prop e-popcorn">🍿</span>
+                </div>
+                <div class="zone-title">🎮 Arcade</div>
+            </div>
+
+            <!-- 4. Eat Area -->
+            <div class="zone" data-zone="eat">
+                <div class="scene eat-scene">
+                    <span class="emoji-prop e-table">🪑</span>
+                    <span class="emoji-prop e-ramen">🍜</span>
+                    <span class="emoji-prop e-chopsticks">🥢</span>
+                    <span class="emoji-prop e-dumpling">🥟</span>
+                </div>
+                <div class="zone-title">🍜 Kitchen</div>
+            </div>
+
+            <!-- 5. Park Area -->
+            <div class="zone" data-zone="park">
+                <div class="scene park-scene">
+                    <span class="emoji-prop e-sun">☀️</span>
+                    <span class="emoji-prop e-tree-big">🌳</span>
+                    <span class="emoji-prop e-tree-small">🌲</span>
+                    <span class="emoji-prop e-duck">🦆</span>
+                    <span class="emoji-prop e-flower">🌼</span>
+                    <span class="emoji-prop e-mushroom">🍄</span>
+                </div>
+                <div class="zone-title">🌳 Park</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container for rendering other users' stickers -->
+    <div id="usersContainer"></div>
+
+    <!-- Container for rendering permanent decorations -->
+    <div id="decorationsContainer"></div>
+
+    <!-- Kicked Screen Overlay -->
+    <div id="kickedScreen" class="modal-overlay danger-overlay hidden">
+        <div class="modal">
+            <h2>🚫 Disconnected</h2>
+            <p>You have been removed from the room by an Administrator.</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+</body>
+</html>

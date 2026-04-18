@@ -1,0 +1,410 @@
+:root {
+    --primary-bg: #f8f9fa;
+    --glass-bg: rgba(255, 255, 255, 0.25);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    --text-color: #2c3e50;
+    --accent: #ff8fab;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: var(--text-color);
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Modal Styling */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: opacity 0.5s ease;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 40px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    transform: translateY(0);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.hidden .modal-content {
+    transform: translateY(50px);
+}
+
+.modal-content h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    background: -webkit-linear-gradient(45deg, #ff6b6b, #ff8fab);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.modal-content p {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #444;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid rgba(0,0,0,0.05);
+    border-radius: 12px;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.9);
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.input-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(255, 143, 171, 0.2);
+}
+
+.emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.emoji-grid::-webkit-scrollbar {
+    width: 6px;
+}
+
+.emoji-grid::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+    border-radius: 4px;
+}
+
+.emoji-grid::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 4px;
+}
+
+.emoji-option {
+    font-size: 2rem;
+    text-align: center;
+    padding: 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    background: rgba(0,0,0,0.05);
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.emoji-option:hover {
+    background: rgba(0,0,0,0.1);
+    transform: scale(1.1);
+}
+
+.emoji-option.selected {
+    background: var(--accent);
+    box-shadow: 0 4px 10px rgba(255, 143, 171, 0.4);
+}
+
+#joinBtn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(45deg, #ff6b6b, #ff8fab);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+#joinBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(255, 107, 107, 0.4);
+}
+
+#joinBtn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#loadingText {
+    margin-top: 15px;
+    color: var(--accent);
+    font-weight: 600;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Room Layout */
+.room-container {
+    padding: 30px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.room-header {
+    grid-column: 1 / 4;
+    grid-row: 1 / 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+    pointer-events: none; /* Let clicks pass through to stickers */
+}
+
+.room-header h2 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    letter-spacing: 2px;
+}
+
+.room-instructions {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    margin-top: 5px;
+}
+
+.zones-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto 1fr 1fr;
+    gap: 20px;
+    height: 100%;
+}
+
+.zone {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    box-shadow: var(--glass-shadow);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, background 0.3s ease;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+
+/* Specific Zone Layouts to create asymmetric balance */
+.zone[data-zone="study"] { grid-column: 1 / 2; grid-row: 2 / 3; } /* Middle Left */
+.zone[data-zone="sleep"] { grid-column: 2 / 3; grid-row: 2 / 3; } /* Middle Center */
+.zone[data-zone="game"]  { grid-column: 3 / 4; grid-row: 2 / 3; } /* Middle Right */
+.zone[data-zone="eat"]   { grid-column: 1 / 2; grid-row: 3 / 4; } /* Bottom Left */
+.zone[data-zone="park"]  { grid-column: 2 / 4; grid-row: 3 / 4; } /* Bottom Right */
+
+.zone:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(1.01);
+}
+
+.zone-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background: rgba(0,0,0,0.3);
+    padding: 6px 14px;
+    border-radius: 14px;
+    backdrop-filter: blur(5px);
+    pointer-events: none; /* Clicks go to the room */
+    z-index: 10;
+}
+
+/* Scene Layouts */
+.scene {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+}
+
+.emoji-prop {
+    position: absolute;
+    user-select: none;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+}
+
+/* Study Scene */
+.e-laptop { font-size: 80px; bottom: 20%; left: 35%; z-index: 3; }
+.e-books { font-size: 60px; bottom: 30%; left: 15%; z-index: 2; }
+.e-coffee { font-size: 40px; bottom: 15%; left: 60%; z-index: 4; }
+.e-notes { font-size: 50px; bottom: 25%; left: 65%; z-index: 2; transform: rotate(15deg); }
+.e-plant { font-size: 110px; top: -15px; left: -10px; z-index: 1; opacity: 0.8; }
+
+/* Sleep Scene */
+.e-bed { font-size: 130px; bottom: 10%; left: 25%; z-index: 3; }
+.e-teddy { font-size: 40px; bottom: 35%; left: 45%; z-index: 4; }
+.e-window { font-size: 80px; top: 10%; right: 20%; z-index: 1; }
+.e-moon { font-size: 60px; top: 15%; right: 25%; z-index: 0; filter: drop-shadow(0 0 15px rgba(255,255,100,0.8)); }
+
+/* Game Scene */
+.e-tv { font-size: 100px; top: 15%; left: 20%; z-index: 2; }
+.e-alien { font-size: 40px; top: 35%; left: 33%; z-index: 3; animation: float 2s infinite ease-in-out; }
+.e-couch { font-size: 110px; bottom: 5%; right: 5%; z-index: 4; }
+.e-controller { font-size: 50px; bottom: 30%; right: 30%; z-index: 5; transform: rotate(-15deg); }
+.e-popcorn { font-size: 45px; bottom: 10%; right: 5%; z-index: 5; }
+
+/* Eat Scene */
+.e-table { font-size: 120px; bottom: 15%; left: 30%; z-index: 2; }
+.e-ramen { font-size: 60px; bottom: 40%; left: 40%; z-index: 3; }
+.e-chopsticks { font-size: 50px; bottom: 45%; left: 55%; z-index: 4; transform: rotate(30deg); }
+.e-dumpling { font-size: 45px; bottom: 30%; left: 35%; z-index: 3; }
+
+/* Park Scene */
+.e-tree-big { font-size: 140px; top: 10%; left: 10%; z-index: 2; }
+.e-tree-small { font-size: 90px; top: 25%; left: 35%; z-index: 1; }
+.e-sun { font-size: 70px; top: 5%; right: 10%; z-index: 0; animation: spin 20s linear infinite; }
+.e-duck { font-size: 60px; bottom: 15%; right: 25%; z-index: 3; }
+.e-flower { font-size: 40px; bottom: 10%; left: 30%; z-index: 3; }
+.e-mushroom { font-size: 35px; bottom: 15%; left: 45%; z-index: 3; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* User Stickers */
+#usersContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none; /* Do not block clicks */
+    z-index: 100;
+}
+
+.user-sticker {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: top 0.2s cubic-bezier(0.1, 0.8, 0.2, 1), left 0.2s cubic-bezier(0.1, 0.8, 0.2, 1);
+    will-change: top, left;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.2));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+    background: white;
+    border-radius: 50%;
+    border: 3px solid white;
+}
+
+.user-sticker.moving {
+    opacity: 0.6; /* Slight transparency for floating cursor */
+    z-index: 1000; /* Floating is above placed */
+}
+
+.user-sticker.placed {
+    opacity: 1;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 50;
+}
+
+/* Allow clicking on own placed sticker */
+.user-sticker.placed.own-sticker {
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.user-name {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 8px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+    font-weight: 600;
+}
+
+/* Bounce effect when placing */
+@keyframes placePop {
+    0% { transform: translate(-50%, -50%) scale(0.5); }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+.placed {
+    animation: placePop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
